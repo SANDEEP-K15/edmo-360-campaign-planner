@@ -4,6 +4,7 @@ import type { AuditEntry, Campaign } from '@/lib/domain/types';
 import { createRepository, VersionConflictError, type CampaignRepository } from '@/lib/storage';
 import { FileRepository } from '@/lib/storage/file-repository';
 import { PostgresRepository } from '@/lib/storage/postgres-repository';
+import { briefSchema } from '@/lib/domain/schemas';
 import { makeBrief, tempDataFile } from './helpers';
 
 const campaign = (id: string, version: number): Campaign => ({
@@ -47,6 +48,13 @@ const adapters: Record<string, () => CampaignRepository | Promise<CampaignReposi
 };
 
 describe.each(Object.entries(adapters))('%s', (_name, create) => {
+  it('stores awkward text once the brief schema has cleaned it', async () => {
+    const repository = await create();
+    const brief = briefSchema.parse(makeBrief({ title: `It's\u0000 "great" \ud800🎓'; DROP TABLE campaigns;--` }));
+    await repository.save({ ...campaign('a', 1), brief }, [entry('1', 'a')]);
+    expect((await repository.get('a'))?.brief.title).toBe(`It's "great" 🎓'; DROP TABLE campaigns;--`);
+  });
+
   it('saves and returns campaigns, most recently updated first', async () => {
     const repo = await create();
     await repo.save(campaign('a', 1), []);

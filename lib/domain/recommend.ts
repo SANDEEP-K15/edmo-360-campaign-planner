@@ -9,6 +9,8 @@ import type { ChannelOption } from './types';
  *   1. Start from a budget split for the program level. Undergraduate plans skip LinkedIn.
  *   2. In-person events move weight toward Meta, which targets by location well.
  *   3. Budgets under $1,500 drop retargeting, whose audience would be too small to serve.
+ *   4. A paid channel whose share would not pay for one registration is left unselected at $0,
+ *      and its money goes to the others. The user can still add it back.
  * The rationale shown to the user restates the rule that applied, so it lives here
  * with the rules and not in the copy generators.
  */
@@ -25,17 +27,24 @@ export function estimateRegistrations(budget: number, costPerRegistration: numbe
 }
 
 export function recommendOptions(brief: Brief): ChannelOption[] {
-  const budgets = splitBudget(brief.paidBudget, channelWeights(brief));
-  return [...budgets].map(([channel, budget]) => {
+  const weights = channelWeights(brief);
+  const budgets = fundWorkableChannels(brief.paidBudget, weights);
+  // Largest budget first, then the channels that were left out.
+  const channels = new Set([...budgets.keys(), ...weights.keys()]);
+  return [...channels].map((channel) => {
     const { costPerRegistration } = CHANNELS[channel];
+    const { audience, rationale } = describe(channel, brief);
+    const funded = budgets.has(channel);
+    const budget = budgets.get(channel) ?? 0;
     return {
       id: channel,
       channel,
-      ...describe(channel, brief),
+      audience,
+      rationale: funded ? rationale : `Left out for now: its share of this budget would not cover one registration, at about $${costPerRegistration}. ${rationale}`,
       budget,
       costPerRegistration,
       estimatedRegistrations: estimateRegistrations(budget, costPerRegistration),
-      selected: true,
+      selected: funded,
     };
   });
 }
@@ -51,6 +60,17 @@ function channelWeights(brief: Brief): Map<ChannelId, number> {
     weights.set(channel, base * (inPerson ? (IN_PERSON_ADJUSTMENT[channel] ?? 1) : 1));
   }
   return weights;
+}
+
+/** Drops the most expensive paid channel that cannot buy one registration, then splits again. */
+function fundWorkableChannels(total: number, weights: Map<ChannelId, number>): Map<ChannelId, number> {
+  const budgets = splitBudget(total, weights);
+  const tooSmall = [...budgets]
+    .filter(([channel, budget]) => CHANNELS[channel].kind === 'paid' && budget < CHANNELS[channel].costPerRegistration)
+    .map(([channel]) => channel)
+    .sort((a, b) => CHANNELS[b].costPerRegistration - CHANNELS[a].costPerRegistration);
+  if (tooSmall.length === 0) return budgets;
+  return fundWorkableChannels(total, new Map([...weights].filter(([channel]) => channel !== tooSmall[0])));
 }
 
 /** Rounds each share down to $10 and gives the remainder to the largest, so the total is exact. */

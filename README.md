@@ -151,6 +151,8 @@ Everything here is configuration, in [`channels.ts`](lib/domain/channels.ts) and
 
 - **Limits.** Google's are [hard platform limits](https://support.google.com/google-ads/answer/7684791). LinkedIn's are its [recommended lengths before truncation](https://www.linkedin.com/help/lms/answer/a426534). Meta's are the commonly recommended lengths, which I did not confirm against Meta's own documentation. The rest are house rules.
 - **Costs are planning assumptions, not benchmarks.** I found no published cost per *event registration* for higher education. The nearest figure is [UPCEA's cost per inquiry](https://upcea.edu/understanding-cost-per-inquiry-in-higher-education-marketing/), about $140 on average. A free event asks for less commitment than an inquiry, so these are set lower. Replace them with real results.
+- **Small budgets.** A paid channel whose share would not cover one registration starts unselected at $0, with the reason shown. The user can still add it.
+- **Consent.** The form's consent field must mention email and have the person agree to it. "I do not want email" does not count.
 - **Claims.** US rules on misrepresentation ([34 CFR 668 Subpart F](https://www.ecfr.gov/current/title-34/subtitle-B/chapter-VI/part-668/subpart-F)) cover how a school describes its programs and its graduates' employability. Honest wording such as "Admission is not guaranteed" is allowed.
 
 **Known limits.** The claim check matches patterns: it can miss an unusual paraphrase, or a claim split across two fields, so human approval still matters. The role picker is a demo, not authentication.

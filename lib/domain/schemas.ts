@@ -5,6 +5,12 @@ import { isValidLocalDateTime } from './dates';
 
 /** Zod schemas for everything that enters the system. Domain types are inferred from these. */
 
+/**
+ * Removes control characters and broken Unicode, which people paste without seeing.
+ * Postgres cannot store some of them, so they would otherwise fail on save.
+ */
+const cleanText = (value: string) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]|\p{Surrogate}/gu, '');
+
 const MAX_BUDGET = 1_000_000;
 const dollars = z
   .number('Enter a dollar amount')
@@ -15,22 +21,22 @@ const dollars = z
 export const briefSchema = z.strictObject({
   eventType: z.enum(EVENT_TYPE_IDS, 'Choose an event type'),
   program: z.enum(PROGRAM_IDS, 'Choose a program'),
-  title: z.string().trim().min(3, 'Enter a title of at least 3 characters').max(120, 'Keep the title to 120 characters'),
+  title: z.string().overwrite(cleanText).trim().min(3, 'Enter a title of at least 3 characters').max(120, 'Keep the title to 120 characters'),
   /** Wall-clock time at the event, e.g. "2027-01-14T18:00". Read together with `timezone`. */
   startsAt: z.string().refine(isValidLocalDateTime, 'Choose a valid date and time'),
   timezone: z.enum(TIMEZONE_IDS).default(DEFAULT_TIMEZONE),
-  audience: z.string().trim().min(3, 'Describe who this event is for').max(300, 'Keep the audience to 300 characters'),
+  audience: z.string().overwrite(cleanText).trim().min(3, 'Describe who this event is for').max(300, 'Keep the audience to 300 characters'),
   registrationGoal: z.number('Enter a registration goal').int('Use a whole number').min(1, 'Goal must be at least 1').max(100_000, 'Goal cannot exceed 100,000'),
   paidBudget: dollars.min(1, 'Budget must be at least $1'),
 });
 export type Brief = z.infer<typeof briefSchema>;
 
-const text = z.string().max(5000, 'Text is too long');
+const text = z.string().overwrite(cleanText).max(5000, 'Text is too long');
 
 export const FORM_FIELD_TYPES = ['text', 'email', 'tel', 'select', 'email_consent'] as const;
 
 const formFieldSchema = z.strictObject({
-  id: z.string().min(1).max(60),
+  id: z.string().overwrite(cleanText).min(1).max(60),
   type: z.enum(FORM_FIELD_TYPES),
   label: text,
   required: z.boolean(),

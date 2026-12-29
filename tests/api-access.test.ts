@@ -109,6 +109,13 @@ describe('planner API', () => {
     expect(await response.json()).toMatchObject({ error: { details: { fieldErrors: { paidBudget: expect.any(Array), title: expect.any(Array) } } } });
   });
 
+  it('removes hidden control characters and broken Unicode, and keeps emoji and line breaks', async () => {
+    const campaign = await json(
+      await call('POST app/api/campaigns', { token, body: makeBrief({ title: 'Open\u0000 Day \ud800🎓', audience: 'Nurses\nand \u0007carers' }) }),
+    );
+    expect(campaign.brief).toMatchObject({ title: 'Open Day 🎓', audience: 'Nurses\nand carers' });
+  });
+
   it('ignores attempts to set an estimate or a cost per registration directly', async () => {
     const campaign = await json(await call('POST app/api/campaigns', { token, body: makeBrief() }));
     const response = await call('PATCH app/api/campaigns/[id]/options/[optionId]', {

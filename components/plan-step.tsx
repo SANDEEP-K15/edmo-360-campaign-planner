@@ -126,7 +126,7 @@ function OptionRow({ option, locked, typedBudget, onToggle, onBudget }: { option
             <span className="text-muted">Updating…</span>
           ) : (
             <>
-              <span className="font-semibold tabular-nums">{option.estimatedRegistrations} registrations</span>
+              <span className="font-semibold tabular-nums">{option.estimatedRegistrations} {option.estimatedRegistrations === 1 ? 'registration' : 'registrations'}</span>
               <span className="block text-muted">at {money(option.costPerRegistration)} each</span>
             </>
           )}
