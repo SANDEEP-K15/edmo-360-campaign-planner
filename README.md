@@ -12,7 +12,7 @@ All people, programs and addresses are fictional (`example.edu`).
 Needs Node.js 22.12 or newer. No database, key or `.env` file is needed.
 
 ```bash
-git clone <your-repo-url> edmo-360-campaign-planner
+git clone https://github.com/SANDEEP-K15/edmo-360-campaign-planner.git edmo-360-campaign-planner
 cd edmo-360-campaign-planner
 npm install
 npm run dev
