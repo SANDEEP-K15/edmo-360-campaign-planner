@@ -4,7 +4,7 @@ Turns an event brief into approved, ready-to-launch campaigns for the fictional 
 
 All people, programs and addresses are fictional (`example.edu`).
 
-- **Live demo:** _add your Vercel URL_
+- **Live demo:** https://edmo-360-campaign-planner-nine.vercel.app
 - **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Zod, Vitest, Postgres or a JSON file
 
 ## Setup
