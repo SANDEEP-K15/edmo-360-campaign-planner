@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #17212b;
+  --color-muted: #566473;
+  --color-line: #dde2e8;
+  --color-canvas: #f4f6f8;
+  --color-brand: #0d5f63;
+  --color-brand-dark: #094649;
+  --color-brand-soft: #e3f1f0;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdeceb;
+  --color-warn: #8a5300;
+  --color-warn-soft: #fdf3dd;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-[15px] leading-relaxed text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply leading-tight font-semibold text-balance;
+  }
+  button:not(:disabled), select, summary, label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
+  .input {
+    @apply w-full rounded-lg border border-[#8d99a6] bg-white px-3 py-2 text-ink placeholder:text-[#76828f] aria-invalid:border-danger;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
