@@ -192,10 +192,9 @@ Vercel's disk is not persistent, so the app refuses to start its file store ther
 
 ## How AI tools were used
 
-> _Template: replace this with your own account before submitting. Keep it accurate._
-
-- **Tools:** Claude Code (Claude Opus 5.6).
-- **Used for:** _for example: scaffolding, first drafts of the modules, tests and this README._
-- **My decisions:** _for example: the stack, the rules, what blocks and what only warns._
-- **How I checked it:** _for example: read each module, ran the tests, walked through the app, tried to get past the gates._
-- **What I changed or rejected:** _give specifics._
+- **Tools:** Claude Code (Claude Opus 5.6). The detailed build prompt it worked from was also written with AI help, based on the assignment.
+- **What AI did:** Claude Code wrote the code, the tests and this README. It also created the commits, set up the Vercel project and Neon database, and deployed the app.
+- **What the prompt set:** Next.js, TypeScript, Tailwind, Zod and Vitest; a replaceable storage layer; one generator interface with an offline template default and an optional LLM; and roles, checks and launch gates enforced on the server.
+- **What Claude Code chose within that:** the cost-per-registration figures, the copy limits beyond the Google ones, the wording of the claim rules, and the version checks that reject out-of-date approvals.
+- **How it was checked:** I read the main code and used the live app. Claude Code ran the automated tests and an end-to-end run against the live site.
+- **What the review changed:** I asked for a second check of everything against the assignment. It found that the claim check missed plain promises such as "We promise you admission", along with gaps in the consent wording, hidden characters and very small budgets. I had all four fixed, with tests.
